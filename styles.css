@@ -1,0 +1,329 @@
+@import url("https://fonts.googleapis.com/css2?family=Georgia:ital@0;1&display=swap");
+
+body {
+  font-family: "Georgia", serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  margin: 0;
+  background: linear-gradient(to bottom, #f5f5dc, #e8d5b7);
+  padding: 10px;
+  color: #001f3f;
+  overflow-x: hidden;
+  touch-action: none; /* Previne zoom/scroll indesejado em touch */
+}
+
+.container {
+  text-align: center;
+  max-width: clamp(600px, 95vw, 850px);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+h1 {
+  color: #d4af37;
+  font-style: italic;
+  margin-bottom: 10px;
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+}
+
+.preview {
+  width: clamp(150px, 25vw, 250px);
+  height: clamp(150px, 25vw, 250px);
+  margin: 0 auto 15px;
+  border: 3px solid #d4af37;
+  border-radius: 10px;
+  overflow: hidden;
+  display: block;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.menu {
+  margin-bottom: 15px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+select,
+button {
+  padding: 10px 14px;
+  font-size: clamp(14px, 3vw, 16px);
+  border-radius: 8px;
+  border: 1px solid #d4af37;
+  background: #fff;
+  color: #001f3f;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-family: inherit;
+  flex-shrink: 0;
+}
+
+button {
+  background: linear-gradient(to right, #d4af37, #ffd700);
+  color: #001f3f;
+  border: none;
+  font-weight: bold;
+}
+
+button:hover {
+  transform: scale(1.05);
+  box-shadow: 0 4px 8px rgba(212, 175, 55, 0.3);
+}
+
+#reset {
+  background: linear-gradient(to right, #ff6b6b, #ee5a52);
+}
+
+.progress {
+  margin-bottom: 15px;
+  font-size: clamp(14px, 3vw, 16px);
+}
+
+.progress-bar {
+  width: clamp(150px, 40vw, 200px);
+  height: 20px;
+  background: #e0e0e0;
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 5px auto;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(to right, #4caf50, #45a049);
+  width: 0%;
+  transition: width 0.3s ease;
+}
+
+.game-area {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  margin: 15px 0;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.board {
+  width: clamp(300px, min(90vw, 500px), 500px);
+  height: clamp(300px, min(90vw, 500px), 500px);
+  position: relative;
+  background-color: #fff;
+  border: 3px solid #d4af37;
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+  flex-shrink: 0;
+  touch-action: none; /* Previne interferência em touch */
+}
+
+/* Grade opcional: Comente para ativar se quiser linhas de orientação */
+.board::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: none; /* Removido por default — sem linhas */
+  /* Para ativar: Descomente abaixo e adicione class="show-grid" ao <div id="board"> no HTML */
+  /*
+    background-image: 
+        repeating-linear-gradient(0deg, transparent, transparent 99.9%, rgba(212,175,55,0.3) 99.9%, rgba(212,175,55,0.3) 100%),
+        repeating-linear-gradient(90deg, transparent, transparent 99.9%, rgba(212,175,55,0.3) 99.9%, rgba(212,175,55,0.3) 100%);
+    background-size: calc(100% / 4) 1px, 1px calc(100% / 4);
+    */
+  pointer-events: none;
+  z-index: 1;
+}
+
+.pieces-area {
+  width: clamp(120px, 25vw, 200px);
+  height: clamp(300px, 80vh, 500px);
+  background: linear-gradient(to bottom, #f8f8f8, #e8e8e8);
+  border: 2px solid #d4af37;
+  border-radius: 15px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  flex-shrink: 0;
+  touch-action: manipulation; /* Permite touch no banco, mas sem zoom */
+}
+
+.pieces-area h3 {
+  font-size: clamp(12px, 2.5vw, 14px);
+  margin-bottom: 5px;
+  color: #d4af37;
+  font-style: italic;
+  flex-shrink: 0;
+}
+
+.pieces-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+  /* Sem rows fixas — auto para responsividade */
+  gap: 0px; /* Zero para sem "pontinhos" entre peças */
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.piece {
+  width: calc(100% / 4);
+  height: calc(100% / 4);
+  position: absolute;
+  cursor: grab;
+  user-select: none;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 2px solid #d4af37;
+  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2); /* Suavizado para sem pontos */
+  border-radius: 5px;
+  z-index: 2;
+  box-sizing: border-box;
+  background-repeat: no-repeat;
+  background-clip: content-box; /* Evita vazamento de borda na imagem */
+  will-change: transform; /* Otimiza para animações suaves */
+}
+
+.piece.in-bank {
+  position: static;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1; /* Mantém quadrado: altura = largura da célula da grid */
+  border: 1px solid #001f3f;
+  /* Se quiser sem bordas/linhas entre peças: descomente abaixo */
+  /* border: none; */
+  transition: all 0.3s ease;
+  max-width: none;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-clip: content-box;
+  border-radius: 0; /* Sem arredondado no banco para fit perfeito */
+  cursor: grab;
+}
+
+.piece:active,
+.piece.dragging {
+  cursor: grabbing !important;
+  /* Sem transform rotate — só grab */
+}
+
+.piece.highlight {
+  /* Removido: sem border highlight ou pulse, pra drag seco */
+  border: 2px solid #d4af37; /* Volta ao normal */
+}
+
+@keyframes pulse {
+  from {
+    box-shadow: 0 0 15px #4caf50, inset 0 0 10px rgba(76, 175, 80, 0.2);
+  }
+  to {
+    box-shadow: 0 0 25px #4caf50, inset 0 0 15px rgba(76, 175, 80, 0.4);
+  }
+}
+
+.piece.snapped {
+  /* Sem animation snapIn */
+  animation: none;
+  border-color: #4caf50;
+  opacity: 0.9;
+  transform: none; /* Sem scale */
+  z-index: 3; /* Maior z-index para evitar sobreposições/pontinhos */
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Shadow mais suave ao encaixar */
+}
+
+@keyframes snapIn {
+  0% {
+    transform: scale(0.9) rotate(-2deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+#message {
+  font-size: clamp(14px, 3vw, 18px);
+  margin-top: 15px;
+  color: #001f3f;
+  font-style: italic;
+  transition: opacity 0.5s ease;
+  padding: 0 10px;
+}
+
+/* Media queries atualizadas para consistência responsiva */
+@media (max-width: 768px) {
+  .game-area {
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .pieces-grid {
+    grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+    gap: 0px;
+  }
+  .piece.in-bank {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+  }
+}
+
+@media (max-width: 480px) {
+  body {
+    padding: 5px;
+  }
+  .menu {
+    flex-direction: column;
+    gap: 5px;
+  }
+  .pieces-area {
+    width: 100%;
+    max-width: 300px;
+    height: auto;
+    flex-direction: column;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  .pieces-grid {
+    grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+    gap: 0px;
+  }
+  .piece.in-bank {
+    aspect-ratio: 1 / 1;
+    width: 100%;
+  }
+  .preview {
+    width: 150px;
+    height: 150px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .board {
+    width: 500px;
+    height: 500px;
+  }
+  .preview {
+    width: 250px;
+    height: 250px;
+  }
+  .pieces-area {
+    width: 200px;
+  }
+  .pieces-grid {
+    grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+  }
+}
